@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CursedCursor.UI.Pages.DisplaysPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:CursedCursor.UI">
+
+    <StackPanel Style="{StaticResource PageStackStyle}">
+        <TextBlock
+            Style="{StaticResource PageIntroStyle}"
+            Text="Your displays, arranged as in Windows display settings. Point at the map to see where the cursor goes from that spot. An arrow marks where it comes back in when it moves that way, and a bar marks where it stops." />
+
+        <ui:PausedNotice />
+
+        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Between displays" />
+        <ui:SettingCard x:Name="DeadZoneCard" Glyph="&#xEBC6;" Header="Where displays of different sizes meet">
+            <ui:SettingComboBox x:Name="DeadZoneBox" SelectionChanged="OnDeadZoneChanged">
+                <ComboBoxItem Content="Same as Windows" />
+                <ComboBoxItem Content="Step into the other display" />
+                <ComboBoxItem Content="Wrap around" />
+            </ui:SettingComboBox>
+        </ui:SettingCard>
+
+        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Layout" />
+        <!--
+            One card per display. All the cards share this grid's columns, so the fields line up from card to card,
+            and every column is as wide as its widest value. When that doesn't fit, the fields move under the name.
+        -->
+        <Grid x:Name="MonitorTable" RowSpacing="4" SizeChanged="OnMonitorTableSizeChanged" />
+        <Border
+            Padding="12"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <!--
+                The map takes keyboard focus, so screen reader users reach it with Tab and hear, in words, what it
+                shows: where the cursor goes from the middle of the main display (or from where the mouse points).
+            -->
+            <ContentControl
+                x:Name="MapFocus"
+                HorizontalContentAlignment="Stretch"
+                AutomationProperties.Name="Map of your displays"
+                IsTabStop="True"
+                UseSystemFocusVisuals="True">
+                <!-- Its height follows the shape of your layout (within limits), so there's no empty band around it. -->
+                <Grid
+                    x:Name="MapHost"
+                    Background="Transparent"
+                    PointerExited="OnPointerExited"
+                    PointerMoved="OnPointerMoved"
+                    SizeChanged="OnMapSizeChanged">
+                    <Canvas x:Name="Map" />
+                    <Canvas x:Name="Overlay" IsHitTestVisible="False" />
+                </Grid>
+            </ContentControl>
+        </Border>
+    </StackPanel>
+</Page>

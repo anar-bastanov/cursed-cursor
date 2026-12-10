@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CursedCursor.UI.Pages.ExceptionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:CursedCursor.UI">
+
+    <StackPanel Style="{StaticResource PageStackStyle}">
+        <TextBlock
+            Style="{StaticResource PageIntroStyle}"
+            Text="Cursed Cursor steps aside on its own in these situations. Both wrapping and axis lock pause." />
+
+        <ui:PausedNotice />
+
+        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Situations" />
+        <ui:SettingCard
+            Description="While a fullscreen app, game or video is in front"
+            Glyph="&#xE740;"
+            Header="In fullscreen apps">
+            <ToggleSwitch x:Name="FullscreenToggle" MinWidth="0" Toggled="OnChanged" />
+        </ui:SettingCard>
+        <ui:SettingCard
+            Description="Many games hide the cursor and handle mouse movement themselves"
+            Glyph="&#xED1A;"
+            Header="While the cursor is hidden">
+            <ToggleSwitch x:Name="HiddenToggle" MinWidth="0" Toggled="OnChanged" />
+        </ui:SettingCard>
+
+        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Apps" />
+        <ui:SettingCard
+            Description="Pauses while one of these apps is active"
+            Glyph="&#xECA5;"
+            Header="Excluded apps">
+            <Button x:Name="AddAppButton" Click="OnAddApp" Content="Add app" />
+        </ui:SettingCard>
+        <StackPanel x:Name="ExcludedList" Spacing="4" />
+        <TextBlock x:Name="NoExcludedText" Style="{StaticResource HintTextStyle}" Text="No apps added." />
+    </StackPanel>
+</Page>

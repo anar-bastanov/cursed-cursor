@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CursedCursor.UI.Pages.AboutPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:CursedCursor.UI">
+
+    <StackPanel Style="{StaticResource PageStackStyle}">
+        <Grid
+            x:Name="Hero"
+            Padding="24"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            ColumnSpacing="20"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Image x:Name="Logo" Width="72" Height="72" AutomationProperties.AccessibilityView="Raw" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Cursed Cursor" />
+                <TextBlock x:Name="VersionText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="Screens without edges. Move the cursor past one side and it comes back on the other."
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Updates" />
+        <!-- In Content rather than Title, Message and ActionButton: see NoticeBodyStyle. -->
+        <InfoBar
+            x:Name="UpdateNotice"
+            IsClosable="False"
+            IsOpen="True"
+            Severity="Informational"
+            Visibility="Collapsed">
+            <StackPanel Style="{StaticResource NoticeBodyStyle}">
+                <TextBlock x:Name="UpdateTitle" Style="{StaticResource NoticeTitleStyle}" />
+                <TextBlock
+                    Style="{StaticResource NoticeMessageStyle}"
+                    Text="To update, download it from its release page, exit Cursed Cursor, and replace the files in its folder with the new ones. Your settings stay as they are." />
+                <Button Click="OnOpenRelease" Content="Open release page" Style="{StaticResource NoticeActionStyle}" />
+            </StackPanel>
+        </InfoBar>
+        <ui:SettingCard x:Name="UpdateCard" Glyph="&#xE895;" Header="Check for updates">
+            <Button x:Name="CheckButton" Click="OnCheckForUpdates" Content="Check now" />
+        </ui:SettingCard>
+        <ui:SettingCard
+            Description="Looks on GitHub once a day and lets you know when a version with new features is out"
+            Glyph="&#xE823;"
+            Header="Check automatically">
+            <ToggleSwitch x:Name="AutoCheckToggle" MinWidth="0" Toggled="OnAutoCheckToggled" />
+        </ui:SettingCard>
+
+        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Links" />
+        <ui:SettingCard Description="Source code, releases and feedback" Glyph="&#xE774;" Header="Project page">
+            <HyperlinkButton Click="OnOpenProjectPage" Content="Open on GitHub" />
+        </ui:SettingCard>
+        <ui:SettingCard x:Name="LicenseCard" Glyph="&#xEB95;" Header="License">
+            <HyperlinkButton Click="OnOpenLicense" Content="Read the license" />
+        </ui:SettingCard>
+
+        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Troubleshooting" />
+        <ui:SettingCard x:Name="AppFolderCard" Glyph="&#xEC50;" Header="App folder">
+            <Button Click="OnOpenAppFolder" Content="Open folder" />
+        </ui:SettingCard>
+        <ui:SettingCard x:Name="FolderCard" Glyph="&#xE8B7;" Header="Settings folder">
+            <Button Click="OnOpenFolder" Content="Open folder" />
+        </ui:SettingCard>
+        <ui:SettingCard
+            Description="Restore every shortcut and hold key to its default, without touching other settings"
+            Glyph="&#xE765;"
+            Header="Reset shortcuts">
+            <Button Click="OnResetShortcuts" Content="Reset" />
+        </ui:SettingCard>
+        <ui:SettingCard
+            Description="Restore every option and shortcut to its default"
+            Glyph="&#xE777;"
+            Header="Reset all settings">
+            <Button Click="OnReset" Content="Reset" />
+        </ui:SettingCard>
+        <ui:SettingCard
+            Description="Close Cursed Cursor and remove it from the tray"
+            Glyph="&#xF3B1;"
+            Header="Exit">
+            <Button Click="OnExit" Content="Exit" />
+        </ui:SettingCard>
+    </StackPanel>
+</Page>

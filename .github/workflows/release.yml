@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check-version:
+    name: Check the tag matches the version
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare the tag with CursedCursor.csproj and app.manifest
+        shell: pwsh
+        run: |
+          $tag = '${{ github.ref_name }}'
+          [xml]$project = Get-Content src/CursedCursor/CursedCursor.csproj
+          $version = @($project.Project.PropertyGroup.Version | Where-Object { $_ })[0]
+          [xml]$manifest = Get-Content src/CursedCursor/app.manifest
+          $manifestVersion = $manifest.assembly.assemblyIdentity.version
+          $problems = @()
+          if ($tag -ne "v$version") { $problems += "The tag $tag doesn't match <Version>$version</Version> in CursedCursor.csproj (expected v$version)." }
+          if ($manifestVersion -ne "$version.0") { $problems += "app.manifest says version=""$manifestVersion"", expected ""$version.0""." }
+          if ($problems) { $problems | ForEach-Object { Write-Output "::error::$_" }; exit 1 }
+          Write-Output "Version $version matches the tag."
+
+  build:
+    name: Build ${{ matrix.kind }}-win-${{ matrix.arch }}
+    needs: check-version
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [portable, framework]
+        arch: [x64, arm64]
+    env:
+      NAME: ${{ matrix.kind }}-win-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $platform = if ('${{ matrix.arch }}' -eq 'arm64') { 'ARM64' } else { 'x64' }
+          dotnet publish src/CursedCursor -c Release -p:Platform=$platform -p:PublishProfile=$env:NAME
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path "src/CursedCursor/bin/publish/$env:NAME/*" -DestinationPath "CursedCursor-$env:NAME.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CursedCursor-${{ env.NAME }}
+          path: CursedCursor-${{ env.NAME }}.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: zips
+          merge-multiple: true
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" zips/*.zip --repo "${{ github.repository }}" --title "Cursed Cursor ${{ github.ref_name }}" --generate-notes

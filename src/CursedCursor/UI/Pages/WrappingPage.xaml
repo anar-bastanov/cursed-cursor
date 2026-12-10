@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CursedCursor.UI.Pages.WrappingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:CursedCursor.UI">
+
+    <StackPanel Style="{StaticResource PageStackStyle}">
+        <TextBlock
+            Style="{StaticResource PageIntroStyle}"
+            Text="Move past a screen edge and the cursor comes back on the opposite side." />
+
+        <ui:PausedNotice />
+
+        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Turn on" />
+        <ui:SettingCard Description="Left and right edges" Glyph="&#xE8AB;" Header="Horizontal wrap">
+            <ToggleSwitch x:Name="HorizontalToggle" MinWidth="0" Toggled="OnChanged" />
+        </ui:SettingCard>
+        <ui:SettingCard Description="Top and bottom edges" Glyph="&#xE8CB;" Header="Vertical wrap">
+            <ToggleSwitch x:Name="VerticalToggle" MinWidth="0" Toggled="OnChanged" />
+        </ui:SettingCard>
+
+        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Shortcuts" />
+        <ui:SettingCard Glyph="&#xE8AB;" Header="Turn horizontal wrap on or off">
+            <ui:ShortcutButton Action="ToggleHorizontal" />
+        </ui:SettingCard>
+        <ui:SettingCard Glyph="&#xE8CB;" Header="Turn vertical wrap on or off">
+            <ui:ShortcutButton Action="ToggleVertical" />
+        </ui:SettingCard>
+
+        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Hold a key" />
+        <ui:SettingCard
+            Description="Optional. Without one, wrapping works all the time"
+            Glyph="&#xE765;"
+            Header="Hold key">
+            <ui:ShortcutButton Action="HoldWrap" />
+        </ui:SettingCard>
+        <ui:SettingCard
+            Description="For example, pause it to reach the taskbar"
+            Glyph="&#xE8D7;"
+            Header="Holding the key">
+            <ui:SettingComboBox x:Name="HoldModeBox" SelectionChanged="OnChanged">
+                <ComboBoxItem Content="Pauses wrapping" />
+                <ComboBoxItem Content="Is required to wrap" />
+            </ui:SettingComboBox>
+        </ui:SettingCard>
+
+        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Behavior" />
+        <ui:SettingCard
+            Description="While the left, right or middle mouse button is held, e.g. selecting or drawing. Moving a window always pauses wrapping, so snapping it to an edge still works"
+            Glyph="&#xE7C2;"
+            Header="While dragging">
+            <ui:SettingComboBox x:Name="DragBox" SelectionChanged="OnChanged">
+                <ComboBoxItem Content="Keep wrapping" />
+                <ComboBoxItem Content="Pause wrapping" />
+            </ui:SettingComboBox>
+        </ui:SettingCard>
+    </StackPanel>
+</Page>

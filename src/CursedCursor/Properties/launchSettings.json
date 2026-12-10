@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "CursedCursor": {
+      "commandName": "Project"
+    },
+    "CursedCursor (open settings)": {
+      "commandName": "Project",
+      "commandLineArgs": "--settings"
+    },
+    "CursedCursor (trace edge decisions)": {
+      "commandName": "Project",
+      "commandLineArgs": "--trace --settings"
+    }
+  }
+}
